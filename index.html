@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemerintah Kota Bandar Lampung - Portal Resmi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: #1b95e0;
+    }
+
+    /* Full 100% viewport */
+    .portal-scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b95e0 0%, #52b8f5 58%, #9bd8fb 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Matahari */
+    .sun {
+      position: absolute;
+      top: 4vh;
+      right: 8vw;
+      width: clamp(56px, 9vh, 88px);
+      height: clamp(56px, 9vh, 88px);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7b2 30%, #ffd54f 75%, rgba(255, 213, 79, 0) 100%);
+      box-shadow: 0 0 42px rgba(255, 224, 102, 0.78);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Awan SVG bergerak */
+    .cloud {
+      position: absolute;
+      z-index: 2;
+      animation: moveCloud linear infinite;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .c1 { top: 5vh; width: 155px; animation-duration: 38s; }
+    .c2 { top: 15vh; width: 195px; animation-duration: 54s; animation-delay: -18s; opacity: 0.85; }
+    .c3 { top: 26vh; width: 135px; animation-duration: 44s; animation-delay: -29s; opacity: 0.8; }
+
+    @keyframes moveCloud {
+      from { transform: translateX(-220px); }
+      to { transform: translateX(calc(100vw + 220px)); }
+    }
+
+    /* Konten Utama (diperbesar proporsional) */
+    .content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.6vh, 30px) 22px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Header & Logo diperbesar */
+    .portal-header {
+      text-align: center;
+      margin-bottom: clamp(14px, 2.6vh, 28px);
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+    .logo-badge {
+      width: clamp(58px, 9.2vh, 88px);
+      height: clamp(58px, 9.2vh, 88px);
+      margin: 0 auto clamp(6px, 1.2vh, 10px);
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+      padding: 10px;
+    }
+    .logo-badge svg { width: 100%; height: 100%; }
+    .portal-header h1 {
+      font-size: clamp(22px, 3.6vh, 34px);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      line-height: 1.15;
+    }
+    .portal-header h1 span {
+      display: block;
+      font-size: clamp(12px, 1.75vh, 16px);
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      opacity: 0.96;
+    }
+    .portal-header p {
+      font-size: clamp(13px, 1.85vh, 16px);
+      margin-top: 4px;
+      opacity: 0.95;
+      font-weight: 500;
+    }
+
+    /* Grid 13 Menu (kolom & ikon diperbesar) */
+    .services-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(12px, 2vh, 22px) clamp(12px, 1.5vw, 22px);
+    }
+    .service-card {
+      background: rgba(30, 48, 62, 0.66);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: clamp(12px, 2.2vh, 22px) 10px clamp(10px, 1.8vh, 16px);
+      text-align: center;
+      text-decoration: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+    .service-card:hover {
+      background: rgba(18, 34, 46, 0.88);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+    }
+    .service-icon {
+      width: clamp(48px, 7.6vh, 72px);
+      height: clamp(48px, 7.6vh, 72px);
+      margin-bottom: clamp(7px, 1.2vh, 12px);
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
+      transition: transform 0.45s ease;
+      flex-shrink: 0;
+    }
+    .service-card:hover .service-icon {
+      transform: rotateY(360deg);
+    }
+    .service-icon svg {
+      width: 54%;
+      height: 54%;
+    }
+    .service-card h2 {
+      font-size: clamp(12px, 1.7vh, 15px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.2px;
+    }
+
+    /* =========================================
+       LAYER PARALLAX KOTA & JALAN BERGERAK
+       ========================================= */
+    .city-stage {
+      position: absolute;
+      bottom: 32px;
+      left: 0;
+      width: 100%;
+      height: clamp(150px, 24vh, 210px);
+      z-index: 3;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .parallax-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      width: 200%;
+      height: 100%;
+      will-change: transform;
+    }
+    .parallax-track svg {
+      width: 50%;
+      height: 100%;
+      flex-shrink: 0;
+      display: block;
+    }
+    .track-hills { animation: scrollLeft 42s linear infinite; z-index: 1; }
+    .track-city  { animation: scrollLeft 22s linear infinite; z-index: 2; }
+    .track-road  { animation: scrollLeft 6s linear infinite; z-index: 3; }
+
+    @keyframes scrollLeft {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Animasi Kendaraan */
+    .vehicle {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .bus-wrap {
+      bottom: 50px;
+      width: clamp(74px, 7.5vw, 102px);
+      animation: bounceCar 0.55s ease-in-out infinite alternate, driveRight 20s linear infinite;
+    }
+    .car-wrap {
+      bottom: 52px;
+      width: clamp(50px, 5vw, 68px);
+      animation: bounceCar 0.42s ease-in-out infinite alternate, driveRight 12s linear infinite;
+      animation-delay: 0s, -5s;
+    }
+    .amb-wrap {
+      bottom: 36px;
+      width: clamp(62px, 6.2vw, 84px);
+      animation: bounceCar 0.48s ease-in-out infinite alternate, driveLeft 13s linear infinite;
+      animation-delay: 0s, -3s;
+    }
+    @keyframes driveRight {
+      from { transform: translateX(-140px); }
+      to { transform: translateX(calc(100vw + 140px)); }
+    }
+    @keyframes driveLeft {
+      from { transform: translateX(calc(100vw + 140px)); }
+      to { transform: translateX(-140px); }
+    }
+    @keyframes bounceCar {
+      from { margin-bottom: 0px; }
+      to { margin-bottom: 2px; }
+    }
+    .siren { animation: blinkSiren 0.4s steps(2, start) infinite; }
+    @keyframes blinkSiren {
+      0% { fill: #ff1744; }
+      50% { fill: #2979ff; }
+    }
+
+    /* =========================================
+       FITUR WHATSAPP FLOATING & POP-UP OBROLAN
+       ========================================= */
+    .wa-float-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 46px; /* tepat di atas footer */
+      z-index: 999;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #25d366;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wa-float-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.55);
+    }
+    .wa-float-btn svg {
+      width: 32px;
+      height: 32px;
+      fill: #ffffff;
+    }
+
+    .wa-popup {
+      position: fixed;
+      right: 22px;
+      bottom: 118px;
+      z-index: 1000;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .wa-popup.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .wa-header {
+      background: #075e54;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wa-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wa-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #25d366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wa-avatar svg { width: 22px; height: 22px; fill: #ffffff; }
+    .wa-header-text strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .wa-header-text span {
+      font-size: 11.5px;
+      opacity: 0.9;
+    }
+    .wa-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .wa-body {
+      background: #e5ddd5;
+      padding: 14px;
+      min-height: 110px;
+    }
+    .wa-bubble {
+      background: #ffffff;
+      color: #1f2937;
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      max-width: 92%;
+    }
+    .wa-bubble small {
+      display: block;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: #6b7280;
+      text-align: right;
+    }
+    .wa-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: #f0f2f5;
+    }
+    .wa-input {
+      flex: 1;
+      border: 1px solid #d1d5db;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .wa-input:focus {
+      border-color: #25d366;
+    }
+    .wa-send {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: #25d366;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+    .wa-send:hover { background: #1da851; }
+    .wa-send svg { width: 18px; height: 18px; fill: #ffffff; }
+
+    /* Footer */
+    .portal-footer {
+      position: relative;
+      z-index: 10;
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      color: #f1f5f9;
+      background: #1f2429;
+    }
+
+    /* Responsif Tablet & HP */
+    @media (max-width: 900px) {
+      .services-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    }
+    @media (max-width: 560px) {
+      .services-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .service-icon { width: 40px; height: 40px; margin-bottom: 5px; }
+      .service-card h2 { font-size: 10.5px; }
+      .city-stage { height: 140px; }
+      .wa-float-btn { width: 52px; height: 52px; right: 14px; bottom: 42px; }
+      .wa-float-btn svg { width: 28px; height: 28px; }
+      .wa-popup { right: 14px; bottom: 104px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-scene">
+    <!-- Matahari -->
+    <div class="sun"></div>
+
+    <!-- Awan Bergerak -->
+    <svg class="cloud c1" viewBox="0 0 180 70" fill="#ffffff">
+      <path d="M40 60h100a22 22 0 0 0 4-43.5A32 32 0 0 0 85 10a26 26 0 0 0-49 11A20 20 0 0 0 40 60z"/>
+    </svg>
+    <svg class="cloud c2" viewBox="0 0 180 70" fill="#ffffff">
+      <path d="M40 60h100a22 22 0 0 0 4-43.5A32 32 0 0 0 85 10a26 26 0 0 0-49 11A20 20 0 0 0 40 60z"/>
+    </svg>
+    <svg class="cloud c3" viewBox="0 0 180 70" fill="#ffffff">
+      <path d="M40 60h100a22 22 0 0 0 4-43.5A32 32 0 0 0 85 10a26 26 0 0 0-49 11A20 20 0 0 0 40 60z"/>
+    </svg>
+
+    <!-- Konten Portal -->
+    <main class="content">
+      <header class="portal-header">
+        <div class="logo-badge">
+          <svg viewBox="0 0 64 64">
+            <path d="M32 4L10 12v18c0 14.5 9.5 26 22 30 12.5-4 22-15.5 22-30V12L32 4z" fill="#1565c0" stroke="#ffd54f" stroke-width="3"/>
+            <polygon points="32,14 35.5,24 46,24 37.5,30.5 40.5,41 32,34.5 23.5,41 26.5,30.5 18,24 28.5,24" fill="#ffd54f"/>
+          </svg>
+        </div>
+        <h1><span>PEMERINTAH KOTA</span>BANDAR LAMPUNG</h1>
+        <p>Portal Resmi Pemerintah Kota Bandar Lampung</p>
+      </header>
+
+      <section class="services-grid">
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0288d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h5"/></svg>
+          </div>
+          <h2>Berita Terkini</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1565c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <h2>E - Gov</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ef6c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <h2>Subdomain OPD</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ad1457" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h2>Public Services</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8l-3 7h6l-3-7zM19 8l-3 7h6l-3-7zM5 8h14M8 21h8"/></svg>
+          </div>
+          <h2>PERATURAN</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0277bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+          </div>
+          <h2>LPSE</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00897b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h2>Geoportal</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          </div>
+          <h2>SP4N-LAPOR!</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#f57c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          </div>
+          <h2>Layanan PPID</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00695c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          </div>
+          <h2>Satu Data</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#5e35b1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <h2>SPBE</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#388e3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+          </div>
+          <h2>IPKD</h2>
+        </a>
+
+        <a href="#" class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1976d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+          </div>
+          <h2>Login Email</h2>
+        </a>
+      </section>
+    </main>
+
+    <!-- Pemandangan Kota Parallax (Semua Bergerak) -->
+    <div class="city-stage">
+      <div class="parallax-track track-hills">
+        <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <path d="M0 145 Q180 75 360 130 T720 120 T1080 135 T1440 145 L1440 210 L0 210 Z" fill="#5aa845"/>
+          <path d="M0 160 Q240 110 480 150 T960 145 T1440 160 L1440 210 L0 210 Z" fill="#4c9639"/>
+        </svg>
+        <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <path d="M0 145 Q180 75 360 130 T720 120 T1080 135 T1440 145 L1440 210 L0 210 Z" fill="#5aa845"/>
+          <path d="M0 160 Q240 110 480 150 T960 145 T1440 160 L1440 210 L0 210 Z" fill="#4c9639"/>
+        </svg>
+      </div>
+
+      <div class="parallax-track track-city">
+        <svg viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice">
+          <g fill="#546e7a">
+            <rect x="40" y="95" width="48" height="70" rx="2"/>
+            <rect x="102" y="65" width="60" height="100" rx="2" fill="#455a64"/>
+            <rect x="176" y="102" width="42" height="63" rx="2" fill="#607d8b"/>
+            <rect x="290" y="78" width="54" height="87" rx="2"/>
+            <rect x="358" y="54" width="66" height="111" rx="2" fill="#455a64"/>
+            <rect x="440" y="90" width="50" height="75" rx="2" fill="#607d8b"/>
+            <rect x="550" y="100" width="48" height="65" rx="2"/>
+            <rect x="820" y="72" width="62" height="93" rx="2" fill="#455a64"/>
+            <rect x="898" y="96" width="48" height="69" rx="2" fill="#607d8b"/>
+            <rect x="1020" y="60" width="68" height="105" rx="2" fill="#455a64"/>
+            <rect x="1104" y="88" width="52" height="77" rx="2"/>
+            <rect x="1172" y="106" width="56" height="59" rx="2" fill="#607d8b"/>
+            <rect x="1290" y="76" width="62" height="89" rx="2" fill="#455a64"/>
+          </g>
+          <g fill="#ffe082" opacity="0.88">
+            <rect x="115" y="78" width="11" height="10"/><rect x="136" y="78" width="11" height="10"/>
+            <rect x="115" y="98" width="11" height="10"/><rect x="136" y="98" width="11" height="10"/>
+            <rect x="372" y="68" width="12" height="10"/><rect x="398" y="68" width="12" height="10"/>
+            <rect x="372" y="88" width="12" height="10"/><rect x="398" y="88" width="12" height="10"/>
+            <rect x="372" y="108" width="12" height="10"/><rect x="398" y="108" width="12" height="10"/>
+            <rect x="835" y="85" width="12" height="10"/><rect x="857" y="85" width="12" height="10"/>
+            <rect x="835" y="105" width="12" height="10"/><rect x="857" y="105" width="12" height="10"/>
+            <rect x="1035" y="75" width="12" height="10"/><rect x="1060" y="75" width="12" height="10"/>
+            <rect x="1035" y="97" width="12" height="10"/><rect x="1060" y="97" width="12" height="10"/>
+            <rect x="1305" y="90" width="12" height="10"/><rect x="1327" y="90" width="12" height="10"/>
+          </g>
+          <g transform="translate(675, 42)">
+            <rect x="12" y="105" width="36" height="16" fill="#cfd8dc"/>
+            <polygon points="20,105 40,105 34,25 26,25" fill="#eceff1"/>
+            <polygon points="30,6 23,25 37,25" fill="#ffd54f"/>
+            <circle cx="30" cy="6" r="5" fill="#ffb300"/>
+          </g>
+          <g>
+            <rect x="248" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="251" cy="133" r="16" fill="#2e7d32"/>
+            <rect x="515" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="518" cy="131" r="17" fill="#388e3c"/>
+            <rect x="780" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="783" cy="133" r="16" fill="#2e7d32"/>
+            <rect x="975" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="978" cy="131" r="17" fill="#388e3c"/>
+            <rect x="1255" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="1258" cy="133" r="16" fill="#2e7d32"/>
+            <rect x="1392" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="1395" cy="132" r="17" fill="#388e3c"/>
+            <rect x="78" y="122" width="3" height="42" fill="#37474f"/><circle cx="79.5" cy="121" r="4" fill="#fff59d"/>
+            <rect x="618" y="122" width="3" height="42" fill="#37474f"/><circle cx="619.5" cy="121" r="4" fill="#fff59d"/>
+            <rect x="1150" y="122" width="3" height="42" fill="#37474f"/><circle cx="1151.5" cy="121" r="4" fill="#fff59d"/>
+          </g>
+        </svg>
+
+        <svg viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice">
+          <g fill="#546e7a">
+            <rect x="40" y="95" width="48" height="70" rx="2"/>
+            <rect x="102" y="65" width="60" height="100" rx="2" fill="#455a64"/>
+            <rect x="176" y="102" width="42" height="63" rx="2" fill="#607d8b"/>
+            <rect x="290" y="78" width="54" height="87" rx="2"/>
+            <rect x="358" y="54" width="66" height="111" rx="2" fill="#455a64"/>
+            <rect x="440" y="90" width="50" height="75" rx="2" fill="#607d8b"/>
+            <rect x="550" y="100" width="48" height="65" rx="2"/>
+            <rect x="820" y="72" width="62" height="93" rx="2" fill="#455a64"/>
+            <rect x="898" y="96" width="48" height="69" rx="2" fill="#607d8b"/>
+            <rect x="1020" y="60" width="68" height="105" rx="2" fill="#455a64"/>
+            <rect x="1104" y="88" width="52" height="77" rx="2"/>
+            <rect x="1172" y="106" width="56" height="59" rx="2" fill="#607d8b"/>
+            <rect x="1290" y="76" width="62" height="89" rx="2" fill="#455a64"/>
+          </g>
+          <g fill="#ffe082" opacity="0.88">
+            <rect x="115" y="78" width="11" height="10"/><rect x="136" y="78" width="11" height="10"/>
+            <rect x="115" y="98" width="11" height="10"/><rect x="136" y="98" width="11" height="10"/>
+            <rect x="372" y="68" width="12" height="10"/><rect x="398" y="68" width="12" height="10"/>
+            <rect x="372" y="88" width="12" height="10"/><rect x="398" y="88" width="12" height="10"/>
+            <rect x="372" y="108" width="12" height="10"/><rect x="398" y="108" width="12" height="10"/>
+            <rect x="835" y="85" width="12" height="10"/><rect x="857" y="85" width="12" height="10"/>
+            <rect x="835" y="105" width="12" height="10"/><rect x="857" y="105" width="12" height="10"/>
+            <rect x="1035" y="75" width="12" height="10"/><rect x="1060" y="75" width="12" height="10"/>
+            <rect x="1035" y="97" width="12" height="10"/><rect x="1060" y="97" width="12" height="10"/>
+            <rect x="1305" y="90" width="12" height="10"/><rect x="1327" y="90" width="12" height="10"/>
+          </g>
+          <g transform="translate(675, 42)">
+            <rect x="12" y="105" width="36" height="16" fill="#cfd8dc"/>
+            <polygon points="20,105 40,105 34,25 26,25" fill="#eceff1"/>
+            <polygon points="30,6 23,25 37,25" fill="#ffd54f"/>
+            <circle cx="30" cy="6" r="5" fill="#ffb300"/>
+          </g>
+          <g>
+            <rect x="248" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="251" cy="133" r="16" fill="#2e7d32"/>
+            <rect x="515" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="518" cy="131" r="17" fill="#388e3c"/>
+            <rect x="780" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="783" cy="133" r="16" fill="#2e7d32"/>
+            <rect x="975" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="978" cy="131" r="17" fill="#388e3c"/>
+            <rect x="1255" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="1258" cy="133" r="16" fill="#2e7d32"/>
+            <rect x="1392" y="140" width="6" height="25" fill="#6d4c41"/><circle cx="1395" cy="132" r="17" fill="#388e3c"/>
+            <rect x="78" y="122" width="3" height="42" fill="#37474f"/><circle cx="79.5" cy="121" r="4" fill="#fff59d"/>
+            <rect x="618" y="122" width="3" height="42" fill="#37474f"/><circle cx="619.5" cy="121" r="4" fill="#fff59d"/>
+            <rect x="1150" y="122" width="3" height="42" fill="#37474f"/><circle cx="1151.5" cy="121" r="4" fill="#fff59d"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="parallax-track track-road">
+        <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <rect x="0" y="162" width="1440" height="48" fill="#374151"/>
+          <rect x="0" y="162" width="1440" height="5" fill="#9ca3af"/>
+          <line x1="0" y1="186" x2="1440" y2="186" stroke="#f8fafc" stroke-width="4" stroke-dasharray="38 34"/>
+        </svg>
+        <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+          <rect x="0" y="162" width="1440" height="48" fill="#374151"/>
+          <rect x="0" y="162" width="1440" height="5" fill="#9ca3af"/>
+          <line x1="0" y1="186" x2="1440" y2="186" stroke="#f8fafc" stroke-width="4" stroke-dasharray="38 34"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Kendaraan -->
+    <div class="vehicle bus-wrap">
+      <svg viewBox="0 0 120 55">
+        <rect x="4" y="8" width="110" height="36" rx="6" fill="#1565c0"/>
+        <rect x="4" y="32" width="110" height="6" fill="#ffd54f"/>
+        <rect x="12" y="14" width="20" height="14" rx="2" fill="#bbdefb"/>
+        <rect x="38" y="14" width="20" height="14" rx="2" fill="#bbdefb"/>
+        <rect x="64" y="14" width="20" height="14" rx="2" fill="#bbdefb"/>
+        <rect x="90" y="14" width="18" height="14" rx="2" fill="#bbdefb"/>
+        <circle cx="28" cy="44" r="9" fill="#1f2937"/><circle cx="28" cy="44" r="4" fill="#d1d5db"/>
+        <circle cx="88" cy="44" r="9" fill="#1f2937"/><circle cx="88" cy="44" r="4" fill="#d1d5db"/>
+      </svg>
+    </div>
+
+    <div class="vehicle car-wrap">
+      <svg viewBox="0 0 90 45">
+        <path d="M10 28l10-14h34l14 14z" fill="#e53935"/>
+        <rect x="4" y="24" width="80" height="14" rx="5" fill="#d32f2f"/>
+        <polygon points="22,25 28,16 42,16 42,25" fill="#bbdefb"/>
+        <polygon points="46,25 46,16 56,16 64,25" fill="#bbdefb"/>
+        <circle cx="22" cy="38" r="7" fill="#1f2937"/><circle cx="22" cy="38" r="3" fill="#e5e7eb"/>
+        <circle cx="64" cy="38" r="7" fill="#1f2937"/><circle cx="64" cy="38" r="3" fill="#e5e7eb"/>
+      </svg>
+    </div>
+
+    <div class="vehicle amb-wrap">
+      <svg viewBox="0 0 110 52">
+        <rect class="siren" x="30" y="3" width="12" height="6" rx="2" fill="#ff1744"/>
+        <path d="M8 22l12-12h18v30H4V22z" fill="#ffffff"/>
+        <rect x="36" y="8" width="68" height="32" rx="4" fill="#f8fafc"/>
+        <rect x="12" y="15" width="18" height="12" rx="2" fill="#90caf9"/>
+        <rect x="36" y="28" width="68" height="5" fill="#e53935"/>
+        <rect x="64" y="12" width="6" height="14" fill="#e53935"/>
+        <rect x="60" y="16" width="14" height="6" fill="#e53935"/>
+        <circle cx="24" cy="40" r="8" fill="#1f2937"/><circle cx="24" cy="40" r="3.5" fill="#e5e7eb"/>
+        <circle cx="84" cy="40" r="8" fill="#1f2937"/><circle cx="84" cy="40" r="3.5" fill="#e5e7eb"/>
+      </svg>
+    </div>
+
+    <!-- Pop-up Obrolan WhatsApp -->
+    <div class="wa-popup" id="waPopup" aria-hidden="true">
+      <div class="wa-header">
+        <div class="wa-header-info">
+          <div class="wa-avatar">
+            <svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.5c0 2.4.7 4.7 1.9 6.6L3 29l7.1-2.1c1.8 1 3.8 1.5 5.9 1.5 7 0 12.7-5.6 12.7-12.5S23 3 16 3zm6.6 17.6c-.3.8-1.5 1.5-2.1 1.6-.6.1-1.3.2-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.4-1.4-5.6-4.8-5.8-5-.2-.2-1.4-1.8-1.4-3.5s.9-2.5 1.2-2.8c.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6l-.5.6c-.2.2-.3.4-.1.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.4.2.6.1.8-.1.2-.2 1-1.1 1.2-1.5.2-.4.5-.3.8-.2.3.1 2.1 1 2.4 1.2.3.2.6.3.7.4.1.2.1.9-.2 1.7z"/></svg>
+          </div>
+          <div class="wa-header-text">
+            <strong>Layanan Pemkot</strong>
+            <span>Online • Siap membantu</span>
+          </div>
+        </div>
+        <button class="wa-close" id="waCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="wa-body">
+        <div class="wa-bubble">
+          Halo! Ada yang bisa kami bantu terkait layanan Pemerintah Kota Bandar Lampung?
+          <small>Sekarang</small>
+        </div>
+      </div>
+      <div class="wa-footer">
+        <input type="text" class="wa-input" id="waMessageInput" placeholder="Ketik pesan Anda..." />
+        <button class="wa-send" id="waSendBtn" aria-label="Kirim ke WhatsApp">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tombol Floating WhatsApp -->
+    <button class="wa-float-btn" id="waFloatBtn" aria-label="Chat WhatsApp">
+      <svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.5c0 2.4.7 4.7 1.9 6.6L3 29l7.1-2.1c1.8 1 3.8 1.5 5.9 1.5 7 0 12.7-5.6 12.7-12.5S23 3 16 3zm6.6 17.6c-.3.8-1.5 1.5-2.1 1.6-.6.1-1.3.2-2.1-.1-.5-.2-1.1-.4-1.9-.7-3.4-1.4-5.6-4.8-5.8-5-.2-.2-1.4-1.8-1.4-3.5s.9-2.5 1.2-2.8c.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6l-.5.6c-.2.2-.3.4-.1.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.4.2.6.1.8-.1.2-.2 1-1.1 1.2-1.5.2-.4.5-.3.8-.2.3.1 2.1 1 2.4 1.2.3.2.6.3.7.4.1.2.1.9-.2 1.7z"/></svg>
+    </button>
+
+    <footer class="portal-footer">
+      &copy; 2026 Pemerintah Kota Bandar Lampung. Deployed on GitHub Pages.
+    </footer>
+  </div>
+
+  <script>
+    // Ganti dengan nomor WhatsApp Anda (format 628xxx tanpa + atau spasi)
+    const WHATSAPP_NUMBER = "6281234567890";
+
+    const waFloatBtn = document.getElementById("waFloatBtn");
+    const waPopup = document.getElementById("waPopup");
+    const waCloseBtn = document.getElementById("waCloseBtn");
+    const waSendBtn = document.getElementById("waSendBtn");
+    const waMessageInput = document.getElementById("waMessageInput");
+
+    waFloatBtn.addEventListener("click", () => {
+      const isOpen = waPopup.classList.toggle("open");
+      waPopup.setAttribute("aria-hidden", String(!isOpen));
+      if (isOpen) waMessageInput.focus();
+    });
+
+    waCloseBtn.addEventListener("click", () => {
+      waPopup.classList.remove("open");
+      waPopup.setAttribute("aria-hidden", "true");
+    });
+
+    function sendToWhatsApp() {
+      const text = waMessageInput.value.trim() || "Halo, saya ingin bertanya tentang layanan portal.";
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    waSendBtn.addEventListener("click", sendToWhatsApp);
+    waMessageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendToWhatsApp();
+    });
+  </script>
+</body>
+</html>
