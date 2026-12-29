@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal - Bandar Lampung</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background Orbs */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.35;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #2563eb; top: -100px; left: -100px; }
+    .orb-2 { width: 340px; height: 340px; background: #06b6d4; bottom: -100px; right: -80px; animation-delay: -5s; }
+    .orb-3 { width: 260px; height: 260px; background: #6366f1; top: 42%; left: 55%; opacity: 0.22; animation-delay: -9s; }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(45px, 30px) scale(1.12); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* =========================================
+       LOGIN VIEW
+       ========================================= */
+    .login-wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.55s ease;
+    }
+    .login-card.shake { animation: shake 0.38s ease; }
+
+    .login-brand {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+    }
+    .login-brand svg { width: 34px; height: 34px; stroke: #ffffff; }
+    .login-card h1 { font-size: 23px; font-weight: 800; text-align: center; margin-bottom: 6px; letter-spacing: 0.2px; }
+    .login-card p { font-size: 13.5px; color: var(--muted); text-align: center; margin-bottom: 24px; }
+
+    .login-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+      text-align: center;
+    }
+
+    .pass-wrap { position: relative; }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+    }
+    .toggle-pass:hover { color: #ffffff; }
+
+    /* =========================================
+       ADMIN DASHBOARD LAYOUT
+       ========================================= */
+    .admin-app {
+      position: relative;
+      z-index: 1;
+      display: none;
+      min-height: 100vh;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 260px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+    .side-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .side-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .side-logo svg { width: 22px; height: 22px; stroke: #fff; }
+    .side-brand strong { font-size: 15px; display: block; line-height: 1.2; }
+    .side-brand span { font-size: 11.5px; color: var(--muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .tab-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .tab-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(6, 182, 212, 0.12));
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #ffffff;
+    }
+
+    .side-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-area {
+      margin-left: 260px;
+      padding: 24px 28px 56px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .topbar h1 { font-size: 24px; font-weight: 800; }
+    .topbar p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: fadeUp 0.45s ease both;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stat-card:hover { transform: translateY(-3px); border-color: rgba(59, 130, 246, 0.45); }
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-info strong { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .stat-info span { font-size: 12px; color: var(--muted); }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: rgba(17, 24, 39, 0.76);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+      animation: fadeUp 0.35s ease;
+    }
+    .panel.active { display: block; }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel h2 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    /* Forms */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.75);
+      color: #ffffff;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+    .field input[type="file"] {
+      width: 100%;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 8px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.45);
+      cursor: pointer;
+    }
+
+    /* Live Preview Card */
+    .live-banner {
+      background: linear-gradient(135deg, #1b95e0, #0284c7);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.28);
+    }
+    .live-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .live-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .live-text small { font-size: 11px; letter-spacing: 1.4px; font-weight: 700; opacity: 0.92; display: block; }
+    .live-text strong { font-size: 20px; font-weight: 800; display: block; line-height: 1.2; }
+    .live-text span { font-size: 12.5px; opacity: 0.92; }
+
+    .preview-box {
+      width: 74px;
+      height: 74px;
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 41, 59, 0.65);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .preview-box img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* Menu Cards */
+    .menu-item-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: rgba(30, 41, 59, 0.52);
+      display: grid;
+      grid-template-columns: 60px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .menu-item-card:hover { border-color: rgba(59, 130, 246, 0.4); transform: translateY(-2px); }
+    .menu-icon-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .menu-icon-preview img { width: 68%; height: 68%; object-fit: contain; }
+    .menu-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .menu-actions { display: flex; flex-direction: column; gap: 6px; }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
+    .btn-primary:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3); }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: #dc2626; color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.05); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #ffffff;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 999;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @media (max-width: 980px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .sidebar { position: relative; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .tab-btn { width: auto; }
+      .main-area { margin-left: 0; padding: 20px 16px 48px; }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .menu-fields, .stats-grid { grid-template-columns: 1fr; }
+      .menu-item-card { grid-template-columns: 1fr; }
+      .menu-actions { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Orbs Background -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- =========================================
+       HALAMAN LOGIN MODERN
+       ========================================= -->
+  <div class="login-wrap" id="loginView">
+    <form class="login-card" id="loginForm">
+      <div class="login-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h1>Admin Portal</h1>
+      <p>Masuk untuk mengelola Portal Bandar Lampung</p>
+      <div class="login-error" id="loginError">Username atau password salah!</div>
+
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" placeholder="Masukkan username" required />
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" placeholder="Masukkan password" style="padding-right:42px;" required />
+          <button type="button" class="toggle-pass" id="togglePassBtn" aria-label="Lihat password">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; margin-top:6px; font-size:14px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Masuk ke Dashboard
+      </button>
+    </form>
+  </div>
+
+  <!-- =========================================
+       DASHBOARD ADMIN
+       ========================================= -->
+  <div class="admin-app" id="adminView">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="side-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <div>
+          <strong>Portal Admin</strong>
+          <span>Bandar Lampung</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="tab-btn active" data-tab="tab-umum">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          Identitas &amp; Logo
+        </button>
+        <button class="tab-btn" data-tab="tab-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Kelola Menu &amp; Link
+        </button>
+        <button class="tab-btn" data-tab="tab-wa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          WhatsApp &amp; Footer
+        </button>
+        <button class="tab-btn" data-tab="tab-akun">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Keamanan &amp; Backup
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <a href="index.html" target="_blank" class="btn btn-outline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Buka Portal
+        </a>
+        <button class="btn btn-danger" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h1>Dashboard Pengelolaan Portal</h1>
+          <p>Atur logo, favicon, menu layanan, tautan, dan WhatsApp secara real-time</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-success" id="saveAllBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan Semua Perubahan
+          </button>
+        </div>
+      </div>
+
+      <!-- Statistik Ringkas -->
+      <div class="stats-grid">
+        <div class="stat-card" style="animation-delay:0.04s;">
+          <div class="stat-icon" style="background:rgba(59,130,246,0.18);color:#60a5fa;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div class="stat-info">
+            <strong id="statTotalMenu">13</strong>
+            <span>Total Menu Layanan</span>
+          </div>
+        </div>
+        <div class="stat-card" style="animation-delay:0.09s;">
+          <div class="stat-icon" style="background:rgba(16,185,129,0.18);color:#34d399;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <div class="stat-info">
+            <strong id="statActiveLinks">0</strong>
+            <span>Link Aktif Terpasang</span>
+          </div>
+        </div>
+        <div class="stat-card" style="animation-delay:0.14s;">
+          <div class="stat-icon" style="background:rgba(245,158,11,0.18);color:#fbbf24;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="stat-info">
+            <strong id="statCustomLogo">Default</strong>
+            <span>Status Logo Website</span>
+          </div>
+        </div>
+        <div class="stat-card" style="animation-delay:0.19s;">
+          <div class="stat-icon" style="background:rgba(6,182,212,0.18);color:#22d3ee;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div class="stat-info">
+            <strong id="statWaStatus">Aktif</strong>
+            <span>Chat WhatsApp</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: IDENTITAS, LOGO & FAVICON -->
+      <section class="panel active" id="tab-umum">
+        <div class="panel-header">
+          <h2>Identitas Website, Logo &amp; Favicon</h2>
+        </div>
+
+        <!-- Live Preview Header -->
+        <div class="live-banner">
+          <div class="live-logo" id="liveLogo">
+            <svg viewBox="0 0 64 64" width="42" height="42">
+              <path d="M32 4L10 12v18c0 14.5 9.5 26 22 30 12.5-4 22-15.5 22-30V12L32 4z" fill="#1565c0" stroke="#ffd54f" stroke-width="3"/>
+              <polygon points="32,14 35.5,24 46,24 37.5,30.5 40.5,41 32,34.5 23.5,41 26.5,30.5 18,24 28.5,24" fill="#ffd54f"/>
+            </svg>
+          </div>
+          <div class="live-text">
+            <small id="liveSubtitle">PEMERINTAH KOTA</small>
+            <strong id="liveTitle">BANDAR LAMPUNG</strong>
+            <span id="liveDesc">Portal Resmi Pemerintah Kota Bandar Lampung</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Judul Atas (Kecil)</label>
+            <input type="text" id="siteSubtitle" placeholder="PEMERINTAH KOTA" />
+          </div>
+          <div class="field">
+            <label>Judul Utama (Besar)</label>
+            <input type="text" id="siteTitle" placeholder="BANDAR LAMPUNG" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Deskripsi Website</label>
+          <input type="text" id="siteDesc" placeholder="Portal Resmi Pemerintah Kota Bandar Lampung" />
+        </div>
+        <div class="field">
+          <label>Judul Tab Browser (&lt;title&gt;)</label>
+          <input type="text" id="pageTitle" placeholder="Pemerintah Kota Bandar Lampung - Portal Resmi" />
+        </div>
+
+        <div class="grid-2" style="margin-top: 16px;">
+          <div class="field">
+            <label>Upload Logo Website (PNG/JPG/SVG)</label>
+            <input type="file" id="logoUpload" accept="image/*" />
+            <div class="preview-box" id="logoPreview"><span style="font-size:11px;color:#94a3b8;">Default</span></div>
+            <button type="button" class="btn btn-outline btn-sm" id="clearLogoBtn" style="margin-top:8px;">Hapus Logo Kustom</button>
+          </div>
+          <div class="field">
+            <label>Upload Favicon (PNG/ICO/SVG)</label>
+            <input type="file" id="faviconUpload" accept="image/*" />
+            <div class="preview-box" id="faviconPreview"><span style="font-size:11px;color:#94a3b8;">Default</span></div>
+            <button type="button" class="btn btn-outline btn-sm" id="clearFaviconBtn" style="margin-top:8px;">Hapus Favicon Kustom</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MENU & LINK -->
+      <section class="panel" id="tab-menu">
+        <div class="panel-header">
+          <h2>Daftar Menu Layanan</h2>
+          <button type="button" class="btn btn-primary" id="addMenuBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Menu Baru
+          </button>
+        </div>
+        <div id="menuList"></div>
+      </section>
+
+      <!-- TAB 3: WHATSAPP & FOOTER -->
+      <section class="panel" id="tab-wa">
+        <div class="panel-header">
+          <h2>Pengaturan Pop-up WhatsApp &amp; Footer</h2>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Nomor WhatsApp (Format: 628xxx tanpa + atau spasi)</label>
+            <input type="text" id="waNumber" placeholder="6281234567890" />
+          </div>
+          <div class="field">
+            <label>Nama Header Pop-up WhatsApp</label>
+            <input type="text" id="waHeader" placeholder="Layanan Pemkot" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Pesan Sapaan di Pop-up WhatsApp</label>
+          <textarea id="waGreeting" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label>Teks Footer</label>
+          <input type="text" id="footerText" placeholder="© 2026 Pemerintah Kota Bandar Lampung." />
+        </div>
+      </section>
+
+      <!-- TAB 4: AKUN & BACKUP -->
+      <section class="panel" id="tab-akun">
+        <div class="panel-header">
+          <h2>Keamanan Akun Admin</h2>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Username Baru</label>
+            <input type="text" id="newUser" />
+          </div>
+          <div class="field">
+            <label>Password Baru</label>
+            <input type="password" id="newPass" placeholder="Kosongkan jika tidak ingin mengubah" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveAuthBtn">Perbarui Akun Login</button>
+
+        <div class="panel-header" style="margin-top:28px;">
+          <h2>Backup &amp; Restore Konfigurasi (JSON)</h2>
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Export untuk menyimpan seluruh pengaturan dan ikon ke file JSON, atau Import untuk memuatnya kembali di perangkat lain.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-success" id="exportJsonBtn">Export JSON</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-danger" id="resetDefaultBtn">Reset ke Default</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Perubahan berhasil disimpan!</div>
+
+  <script>
+    const CONFIG_KEY = "portal_bl_config_v1";
+    const AUTH_KEY = "portal_bl_auth_v1";
+    const SESSION_KEY = "portal_bl_logged_in";
+
+    const DEFAULT_AUTH = { user: "admin", pass: "bandarlampung2026" };
+    const DEFAULT_CONFIG = {
+      pageTitle: "Pemerintah Kota Bandar Lampung - Portal Resmi",
+      siteSubtitle: "PEMERINTAH KOTA",
+      siteTitle: "BANDAR LAMPUNG",
+      siteDesc: "Portal Resmi Pemerintah Kota Bandar Lampung",
+      logoDataUrl: "",
+      faviconDataUrl: "",
+      waNumber: "6281234567890",
+      waHeader: "Layanan Pemkot",
+      waGreeting: "Halo! Ada yang bisa kami bantu terkait layanan Pemerintah Kota Bandar Lampung?",
+      footerText: "© 2026 Pemerintah Kota Bandar Lampung. Deployed on GitHub Pages.",
+      menus: [
+        { title: "Berita Terkini", url: "#", iconUrl: "" },
+        { title: "E - Gov", url: "#", iconUrl: "" },
+        { title: "Subdomain OPD", url: "#", iconUrl: "" },
+        { title: "Public Services", url: "#", iconUrl: "" },
+        { title: "PERATURAN", url: "#", iconUrl: "" },
+        { title: "LPSE", url: "#", iconUrl: "" },
+        { title: "Geoportal", url: "#", iconUrl: "" },
+        { title: "SP4N-LAPOR!", url: "#", iconUrl: "" },
+        { title: "Layanan PPID", url: "#", iconUrl: "" },
+        { title: "Satu Data", url: "#", iconUrl: "" },
+        { title: "SPBE", url: "#", iconUrl: "" },
+        { title: "IPKD", url: "#", iconUrl: "" },
+        { title: "Login Email", url: "#", iconUrl: "" }
+      ]
+    };
+
+    function cloneObj(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function getAuth() {
+      try { const raw = localStorage.getItem(AUTH_KEY); return raw ? JSON.parse(raw) : DEFAULT_AUTH; }
+      catch (e) { return DEFAULT_AUTH; }
+    }
+    function getConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        const saved = raw ? JSON.parse(raw) : null;
+        return saved ? Object.assign(cloneObj(DEFAULT_CONFIG), saved) : cloneObj(DEFAULT_CONFIG);
+      } catch (e) { return cloneObj(DEFAULT_CONFIG); }
+    }
+
+    let config = getConfig();
+
+    function showToast(msg, isError) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.background = isError ? "#ef4444" : "#10b981";
+      t.style.display = "flex";
+      setTimeout(function() { t.style.display = "none"; }, 2500);
+    }
+
+    function updateStats() {
+      const total = config.menus.length;
+      const active = config.menus.filter(function(m) { return m.url && m.url.trim() !== "" && m.url.trim() !== "#"; }).length;
+      document.getElementById("statTotalMenu").textContent = total;
+      document.getElementById("statActiveLinks").textContent = active;
+      document.getElementById("statCustomLogo").textContent = config.logoDataUrl ? "Kustom" : "Default";
+      document.getElementById("statWaStatus").textContent = config.waNumber ? "Aktif" : "Kosong";
+    }
+
+    function updateLiveBanner() {
+      document.getElementById("liveSubtitle").textContent = document.getElementById("siteSubtitle").value || "PEMERINTAH KOTA";
+      document.getElementById("liveTitle").textContent = document.getElementById("siteTitle").value || "BANDAR LAMPUNG";
+      document.getElementById("liveDesc").textContent = document.getElementById("siteDesc").value || "Portal Resmi";
+      const liveLogo = document.getElementById("liveLogo");
+      if (config.logoDataUrl) {
+        liveLogo.innerHTML = '<img src="' + config.logoDataUrl + '" alt="logo">';
+      } else {
+        liveLogo.innerHTML = '<svg viewBox="0 0 64 64" width="42" height="42"><path d="M32 4L10 12v18c0 14.5 9.5 26 22 30 12.5-4 22-15.5 22-30V12L32 4z" fill="#1565c0" stroke="#ffd54f" stroke-width="3"/><polygon points="32,14 35.5,24 46,24 37.5,30.5 40.5,41 32,34.5 23.5,41 26.5,30.5 18,24 28.5,24" fill="#ffd54f"/></svg>';
+      }
+    }
+
+    // Login & Toggle Password
+    const loginView = document.getElementById("loginView");
+    const adminView = document.getElementById("adminView");
+    const loginCard = document.querySelector(".login-card");
+
+    document.getElementById("togglePassBtn").addEventListener("click", function() {
+      const inp = document.getElementById("loginPass");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    function checkSession() {
+      let isLoggedIn = false;
+      try { isLoggedIn = sessionStorage.getItem(SESSION_KEY) === "1"; } catch (e) {}
+      if (isLoggedIn) {
+        loginView.style.display = "none";
+        adminView.style.display = "block";
+        populateForm();
+      } else {
+        loginView.style.display = "flex";
+        adminView.style.display = "none";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const auth = getAuth();
+      if (u === auth.user && p === auth.pass) {
+        try { sessionStorage.setItem(SESSION_KEY, "1"); } catch (err) {}
+        document.getElementById("loginError").style.display = "none";
+        loginView.style.display = "none";
+        adminView.style.display = "block";
+        populateForm();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+        loginCard.classList.remove("shake");
+        void loginCard.offsetWidth;
+        loginCard.classList.add("shake");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", function() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+      loginView.style.display = "flex";
+      adminView.style.display = "none";
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+        document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+      });
+    });
+
+    function renderPreview(elId, dataUrl) {
+      const box = document.getElementById(elId);
+      box.innerHTML = dataUrl
+        ? '<img src="' + dataUrl + '" alt="preview" />'
+        : '<span style="font-size:11px;color:#94a3b8;">Default</span>';
+    }
+
+    function populateForm() {
+      document.getElementById("siteSubtitle").value = config.siteSubtitle || "";
+      document.getElementById("siteTitle").value = config.siteTitle || "";
+      document.getElementById("siteDesc").value = config.siteDesc || "";
+      document.getElementById("pageTitle").value = config.pageTitle || "";
+      document.getElementById("waNumber").value = config.waNumber || "";
+      document.getElementById("waHeader").value = config.waHeader || "";
+      document.getElementById("waGreeting").value = config.waGreeting || "";
+      document.getElementById("footerText").value = config.footerText || "";
+      document.getElementById("newUser").value = getAuth().user;
+      renderPreview("logoPreview", config.logoDataUrl);
+      renderPreview("faviconPreview", config.faviconDataUrl);
+      updateLiveBanner();
+      renderMenus();
+      updateStats();
+    }
+
+    ["siteSubtitle", "siteTitle", "siteDesc"].forEach(function(id) {
+      document.getElementById(id).addEventListener("input", updateLiveBanner);
+    });
+
+    function readImageAsDataUrl(file, cb) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() { cb(reader.result); };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("logoUpload").addEventListener("change", function(e) {
+      readImageAsDataUrl(e.target.files[0], function(url) {
+        config.logoDataUrl = url;
+        renderPreview("logoPreview", url);
+        updateLiveBanner();
+        updateStats();
+      });
+    });
+    document.getElementById("clearLogoBtn").addEventListener("click", function() {
+      config.logoDataUrl = "";
+      document.getElementById("logoUpload").value = "";
+      renderPreview("logoPreview", "");
+      updateLiveBanner();
+      updateStats();
+    });
+
+    document.getElementById("faviconUpload").addEventListener("change", function(e) {
+      readImageAsDataUrl(e.target.files[0], function(url) {
+        config.faviconDataUrl = url;
+        renderPreview("faviconPreview", url);
+      });
+    });
+    document.getElementById("clearFaviconBtn").addEventListener("click", function() {
+      config.faviconDataUrl = "";
+      document.getElementById("faviconUpload").value = "";
+      renderPreview("faviconPreview", "");
+    });
+
+    function renderMenus() {
+      const list = document.getElementById("menuList");
+      list.innerHTML = "";
+      config.menus.forEach(function(m, i) {
+        const safeTitle = String(m.title || "").replace(/"/g, "&quot;");
+        const safeUrl = String(m.url || "").replace(/"/g, "&quot;");
+        const card = document.createElement("div");
+        card.className = "menu-item-card";
+        card.innerHTML =
+          '<div class="menu-icon-preview">' +
+            (m.iconUrl ? '<img src="' + m.iconUrl + '" alt="icon">' : '<span style="font-size:10px;color:#64748b;font-weight:700;">' + (i + 1) + '</span>') +
+          '</div>' +
+          '<div class="menu-fields">' +
+            '<div class="field" style="margin:0;">' +
+              '<label>Nama Menu</label>' +
+              '<input type="text" value="' + safeTitle + '" data-idx="' + i + '" data-field="title" />' +
+            '</div>' +
+            '<div class="field" style="margin:0;">' +
+              '<label>Link / URL Tujuan</label>' +
+              '<input type="text" value="' + safeUrl + '" data-idx="' + i + '" data-field="url" placeholder="https://..." />' +
+            '</div>' +
+            '<div class="field" style="margin:0;">' +
+              '<label>Upload Ikon Kustom (opsional)</label>' +
+              '<input type="file" accept="image/*" data-idx="' + i + '" class="menu-icon-upload" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="menu-actions">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>▲</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" data-down="' + i + '" ' + (i === config.menus.length - 1 ? 'disabled' : '') + '>▼</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-del="' + i + '">Hapus</button>' +
+          '</div>';
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll("input[data-field]").forEach(function(inp) {
+        inp.addEventListener("input", function(e) {
+          config.menus[Number(e.target.getAttribute("data-idx"))][e.target.getAttribute("data-field")] = e.target.value;
+          updateStats();
+        });
+      });
+      list.querySelectorAll(".menu-icon-upload").forEach(function(inp) {
+        inp.addEventListener("change", function(e) {
+          const idx = Number(e.target.getAttribute("data-idx"));
+          readImageAsDataUrl(e.target.files[0], function(url) {
+            config.menus[idx].iconUrl = url;
+            renderMenus();
+          });
+        });
+      });
+      list.querySelectorAll("button[data-up]").forEach(function(btn) {
+        btn.addEventListener("click", function(e) {
+          const idx = Number(e.target.getAttribute("data-up"));
+          if (idx > 0) {
+            const tmp = config.menus[idx - 1];
+            config.menus[idx - 1] = config.menus[idx];
+            config.menus[idx] = tmp;
+            renderMenus();
+          }
+        });
+      });
+      list.querySelectorAll("button[data-down]").forEach(function(btn) {
+        btn.addEventListener("click", function(e) {
+          const idx = Number(e.target.getAttribute("data-down"));
+          if (idx < config.menus.length - 1) {
+            const tmp = config.menus[idx + 1];
+            config.menus[idx + 1] = config.menus[idx];
+            config.menus[idx] = tmp;
+            renderMenus();
+          }
+        });
+      });
+      list.querySelectorAll("button[data-del]").forEach(function(btn) {
+        btn.addEventListener("click", function(e) {
+          config.menus.splice(Number(e.target.getAttribute("data-del")), 1);
+          renderMenus();
+          updateStats();
+        });
+      });
+    }
+
+    document.getElementById("addMenuBtn").addEventListener("click", function() {
+      config.menus.push({ title: "Menu Baru", url: "#", iconUrl: "" });
+      renderMenus();
+      updateStats();
+    });
+
+    document.getElementById("saveAllBtn").addEventListener("click", function() {
+      config.siteSubtitle = document.getElementById("siteSubtitle").value.trim();
+      config.siteTitle = document.getElementById("siteTitle").value.trim();
+      config.siteDesc = document.getElementById("siteDesc").value.trim();
+      config.pageTitle = document.getElementById("pageTitle").value.trim();
+      config.waNumber = document.getElementById("waNumber").value.trim();
+      config.waHeader = document.getElementById("waHeader").value.trim();
+      config.waGreeting = document.getElementById("waGreeting").value.trim();
+      config.footerText = document.getElementById("footerText").value.trim();
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        updateStats();
+        showToast("Semua perubahan berhasil disimpan!");
+      } catch (e) {
+        showToast("Gagal menyimpan ke localStorage.", true);
+      }
+    });
+
+    document.getElementById("saveAuthBtn").addEventListener("click", function() {
+      const nu = document.getElementById("newUser").value.trim();
+      const np = document.getElementById("newPass").value;
+      if (!nu) return showToast("Username tidak boleh kosong.", true);
+      const cur = getAuth();
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ user: nu, pass: np ? np : cur.pass }));
+        document.getElementById("newPass").value = "";
+        showToast("Akun login berhasil diperbarui!");
+      } catch (e) {
+        showToast("Gagal memperbarui akun.", true);
+      }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", function() {
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "portal-config.json";
+      a.click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          config = Object.assign(cloneObj(DEFAULT_CONFIG), JSON.parse(reader.result));
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+          populateForm();
+          showToast("Konfigurasi JSON berhasil di-import!");
+        } catch (err) {
+          showToast("File JSON tidak valid.", true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", function() {
+      if (!confirm("Kembalikan semua pengaturan portal ke default?")) return;
+      config = cloneObj(DEFAULT_CONFIG);
+      try { localStorage.removeItem(CONFIG_KEY); } catch (e) {}
+      populateForm();
+      showToast("Pengaturan dikembalikan ke default.");
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>
